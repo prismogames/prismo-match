@@ -1,0 +1,106 @@
+name: Construieste aplicatia Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instaleaza pachetele
+        run: npm install
+
+      - name: Creeaza proiectul Android
+        run: npx cap add android
+
+      - name: Genereaza iconita si ecranul de pornire
+        run: >
+          npx capacitor-assets generate --android
+          --iconBackgroundColor "#2a2a8a" --iconBackgroundColorDark "#2a2a8a"
+          --splashBackgroundColor "#2a2a8a" --splashBackgroundColorDark "#2a2a8a"
+
+      - name: Sincronizeaza
+        run: npx cap sync android
+
+      - name: Adauga ID-ul AdMob in aplicatie (ID de test Google cat timp testam)
+        run: |
+          sed -i 's#</application>#    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>\n    </application>#' android/app/src/main/AndroidManifest.xml
+          grep -n "APPLICATION_ID" android/app/src/main/AndroidManifest.xml
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.VIBRATE" />#' android/app/src/main/AndroidManifest.xml
+          grep -n "VIBRATE" android/app/src/main/AndroidManifest.xml
+
+      - name: Seteaza versiunea
+        run: |
+          sed -i -E "s/minSdkVersion = [0-9]+/minSdkVersion = 24/" android/variables.gradle
+          sed -i -E "s/compileSdkVersion = [0-9]+/compileSdkVersion = 36/" android/variables.gradle
+          sed -i -E "s/targetSdkVersion = [0-9]+/targetSdkVersion = 36/" android/variables.gradle
+          echo "android.suppressUnsupportedCompileSdk=36" >> android/gradle.properties
+          grep -nE "minSdkVersion|compileSdkVersion|targetSdkVersion" android/variables.gradle
+          grep -q "targetSdkVersion = 36" android/variables.gradle
+          sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i -E "s/versionName \"[^\"]+\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
+
+      - name: Construieste
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease assembleRelease assembleDebug --no-daemon
+
+      - name: Semneaza fisierul pentru Google Play
+        if: env.KEYSTORE_PASSWORD != ''
+        run: |
+          jarsigner -keystore keystore/prismo-upload.jks -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" \
+            -sigalg SHA256withRSA -digestalg SHA-256 \
+            android/app/build/outputs/bundle/release/app-release.aab upload
+          jarsigner -verify android/app/build/outputs/bundle/release/app-release.aab
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk app-test-aligned.apk
+          "$BT/apksigner" sign --ks keystore/prismo-upload.jks --ks-key-alias upload \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD \
+            --out app-test-signed.apk app-test-aligned.apk
+          "$BT/apksigner" verify app-test-signed.apk && echo "APK semnat cu cheia Prismo"
+
+      - name: Pregateste fisierele
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/bundle/release/app-release.aab out/prismo-match-googleplay.aab
+          if [ -f app-test-signed.apk ]; then cp app-test-signed.apk out/prismo-match-test-telefon.apk; else cp android/app/build/outputs/apk/debug/app-debug.apk out/prismo-match-test-telefon.apk; fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prismo-match-v${{ github.run_number }}
+          path: out/
+
+      - name: Publica versiunea (Releases)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$KEYSTORE_PASSWORD" ]; then SEMNAT="DA"; else SEMNAT="NU (lipseste parola in Secrets)"; fi
+          {
+            echo "Versiunea 1.0.${{ github.run_number }}"
+            echo ""
+            echo "- prismo-match-test-telefon.apk: instaleaza direct pe telefon pentru test"
+            echo "- prismo-match-googleplay.aab: fisierul pentru Google Play (semnat: $SEMNAT)"
+            echo ""
+            echo "Reclame: de test (perioada de testare)"
+          } > notes.md
+          gh release create "v1.0.${{ github.run_number }}" out/* --title "Prismo Match v1.0.${{ github.run_number }}" --notes-file notes.md

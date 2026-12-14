@@ -1,0 +1,9 @@
+{
+  "appId": "com.prismogames.match",
+  "appName": "Prismo Match",
+  "webDir": "www",
+  "backgroundColor": "#2a2a8a",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}
