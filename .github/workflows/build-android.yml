@@ -42,7 +42,7 @@ jobs:
 
       - name: Adauga ID-ul AdMob in aplicatie (ID de test Google cat timp testam)
         run: |
-          sed -i 's#</application>#    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>\n    </application>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</application>#    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3924924737837007~9266617825"/>\n    </application>#' android/app/src/main/AndroidManifest.xml
           grep -n "APPLICATION_ID" android/app/src/main/AndroidManifest.xml
           sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.VIBRATE" />#' android/app/src/main/AndroidManifest.xml
           grep -n "VIBRATE" android/app/src/main/AndroidManifest.xml

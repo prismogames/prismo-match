@@ -1,11 +1,19 @@
 // ---------- Prismo Match ca aplicatie Android: reclame AdMob, butonul Inapoi, sunetul in fundal ----------
 // TESTING=true: reclame de test Google (obligatoriu cat timp testam, ca sa nu fie blocat contul AdMob).
-const ADS_CONFIG={
-  TESTING:true,
-  REWARDED_ID:'ca-app-pub-3940256099942544/5224354917',      // test Google; se schimba cu ID-ul real la lansare
-  INTERSTITIAL_ID:'ca-app-pub-3940256099942544/1033173712',  // test Google
-  INTER_EVERY:3, INTER_FROM:8, INTER_GAP:180000              // o reclama la 3 victorii, de la nivelul 8, minim 3 minute
+// La lansarea in productie: TESTING:false -> se folosesc automat ID-urile reale de mai jos.
+const ADS_REAL={
+  REWARDED_ID:'ca-app-pub-3924924737837007/4888389116',      // Match Rewarded (AdMob Prismo Match)
+  INTERSTITIAL_ID:'ca-app-pub-3924924737837007/4361775500'   // Match Interstitial
 };
+const ADS_TEST={
+  REWARDED_ID:'ca-app-pub-3940256099942544/5224354917',      // unitati de test Google
+  INTERSTITIAL_ID:'ca-app-pub-3940256099942544/1033173712'
+};
+const ADS_TESTING=true;
+const ADS_CONFIG=Object.assign({
+  TESTING:ADS_TESTING,
+  INTER_EVERY:3, INTER_FROM:8, INTER_GAP:180000              // o reclama la 3 victorii, de la nivelul 8, minim 3 minute
+},ADS_TESTING?ADS_TEST:ADS_REAL);
 (function(){
   const cap=window.Capacitor, native=!!(cap&&cap.isNativePlatform&&cap.isNativePlatform());
   if(!native)return;
