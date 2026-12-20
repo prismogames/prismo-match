@@ -2364,8 +2364,8 @@ const ADS_CONFIG=Object.assign({
   const REVIEW_AT=[6,16];
   function askReview(){try{const n=+(localStorage.getItem('pm-rv')||0),L=+(localStorage.getItem('pm-level')||1);
     if(n>=REVIEW_AT.length||L<REVIEW_AT[n])return;localStorage.setItem('pm-rv',String(n+1));
-    setTimeout(()=>{const P=cap.Plugins&&cap.Plugins.AppReview;
-      const pr=P&&typeof P.requestReview==='function'?P.requestReview():(typeof cap.nativePromise==='function'?cap.nativePromise('AppReview','requestReview',{}):null);
+    setTimeout(()=>{const P=cap.Plugins&&cap.Plugins.InAppReview;
+      const pr=P&&typeof P.requestReview==='function'?P.requestReview():(typeof cap.nativePromise==='function'?cap.nativePromise('InAppReview','requestReview',{}):null);
       if(pr&&pr.catch)pr.catch(()=>{})},900)}catch(e){}}
   async function prepR(){if(!ready||rL||rBusy)return;rBusy=true;try{await call('prepareRewardVideoAd',{adId:ADS_CONFIG.REWARDED_ID,isTesting:ADS_CONFIG.TESTING});rL=true}catch(e){setTimeout(prepR,30000)}rBusy=false}
   async function prepI(){if(!ready||iL||iBusy)return;iBusy=true;try{await call('prepareInterstitial',{adId:ADS_CONFIG.INTERSTITIAL_ID,isTesting:ADS_CONFIG.TESTING});iL=true}catch(e){setTimeout(prepI,60000)}iBusy=false}
