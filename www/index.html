@@ -2359,6 +2359,14 @@ const ADS_CONFIG=Object.assign({
   const plug=()=>cap.Plugins&&cap.Plugins.AdMob;
   function call(m,o){const P=plug();if(P&&typeof P[m]==='function')return P[m](o||{});if(typeof cap.nativePromise==='function')return cap.nativePromise('AdMob',m,o||{});return Promise.reject(new Error('no AdMob'))}
   let ready=false,rL=false,rBusy=false,iL=false,iBusy=false,lastInter=Date.now(),wins=0;
+  // Recenzie Google Play: fereastra oficiala din aplicatie, ceruta doar de 2 ori - dupa nivelul 5 si dupa nivelul 15.
+  // Fara recompense si fara intrebari inainte (regulile Google). Google decide singur daca o afiseaza.
+  const REVIEW_AT=[6,16];
+  function askReview(){try{const n=+(localStorage.getItem('pm-rv')||0),L=+(localStorage.getItem('pm-level')||1);
+    if(n>=REVIEW_AT.length||L<REVIEW_AT[n])return;localStorage.setItem('pm-rv',String(n+1));
+    setTimeout(()=>{const P=cap.Plugins&&cap.Plugins.AppReview;
+      const pr=P&&typeof P.requestReview==='function'?P.requestReview():(typeof cap.nativePromise==='function'?cap.nativePromise('AppReview','requestReview',{}):null);
+      if(pr&&pr.catch)pr.catch(()=>{})},900)}catch(e){}}
   async function prepR(){if(!ready||rL||rBusy)return;rBusy=true;try{await call('prepareRewardVideoAd',{adId:ADS_CONFIG.REWARDED_ID,isTesting:ADS_CONFIG.TESTING});rL=true}catch(e){setTimeout(prepR,30000)}rBusy=false}
   async function prepI(){if(!ready||iL||iBusy)return;iBusy=true;try{await call('prepareInterstitial',{adId:ADS_CONFIG.INTERSTITIAL_ID,isTesting:ADS_CONFIG.TESTING});iL=true}catch(e){setTimeout(prepI,60000)}iBusy=false}
   function mute(m){try{if(m){MUSIC.stop&&MUSIC.stop()}else{MUSIC.sync&&MUSIC.sync()}}catch(e){}try{const c=SFX.ctx;if(c){m?c.suspend():c.resume()}}catch(e){}}
@@ -2382,7 +2390,7 @@ const ADS_CONFIG=Object.assign({
           return call('showInterstitial').catch(()=>{}).then(()=>{mute(false);lastInter=Date.now();prepI();home0(fromWin)});
         }
       }
-      return home0(fromWin);
+      const r=home0(fromWin);if(fromWin)askReview();return r;
     };
   }
   (async function init(){
