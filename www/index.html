@@ -868,6 +868,10 @@ body.bakeryLv{background:linear-gradient(180deg,rgba(60,20,40,.35),rgba(60,20,40
 .ped.ev.cv .xi{animation:none;width:52px!important;height:52px!important}
 @media (max-height:690px){.cvChest{width:72px;height:72px}.cvHead h2{font-size:1.8rem}.cvPrize{top:calc(env(safe-area-inset-top) + 78px)}}
 .cvLoseW{margin:6px 0 0;font:400 .95rem var(--display);color:#ffe58a}
+.socG{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.soc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border:0;border-radius:14px;color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:inset 0 -4px 0 rgba(0,0,0,.22),0 3px 0 rgba(0,0,0,.25)}
+.soc b{font-size:1.05rem}.soc small{font-size:.85rem;opacity:.95}
+.soc-fb{background:#1877f2}.soc-ig{background:linear-gradient(135deg,#833ab4,#e1306c 55%,#f77737)}.soc-tt{background:#111}.soc-yt{background:#e62117}
 </style>
 
 <canvas id="gl"></canvas>
@@ -1936,9 +1940,9 @@ function profile(){const p=prof();const L=+store('pm-level')||1;
   $('ov').querySelector('.card').insertAdjacentHTML('afterbegin','<button type="button" class="xb" id="pfX" aria-label="Close">✕</button>');$('pfX').onclick=()=>{$('ov').hidden=true;renderHome()}}
 function settings(){const o=$('ov');const tg=(k,ic,lb)=>'<button type="button" class="tg'+(OPT[k]===false?' off':'')+'" data-k="'+k+'" aria-label="'+lb+'"><span class="si" style="background-image:url('+SET_IC[k]+')"></span></button>';
   o.innerHTML='<div class="card"><div class="rib">SETTINGS</div><button type="button" class="xb" id="sX" aria-label="Close">✕</button><div class="inner tgs six">'+tg('music','🎵','Music')+tg('sound','🔊','Sound')+tg('notif','🔔','Notifications')+tg('vib','📳','Vibration')+'<button type="button" class="tg" id="sHelp" aria-label="How to play"><span class="si" style="background-image:url('+SET_IC.help+')"></span></button><button type="button" class="tg" id="sPriv" aria-label="Privacy"><span class="si" style="background-image:url('+SET_IC.priv+')"></span></button></div>'+
-    '<button type="button" class="btnW" id="sNick">Set Nickname</button><button type="button" class="btnW blue" id="sSup">Help and Support</button><button type="button" class="btnW" id="sJump" hidden style="background:linear-gradient(180deg,#ffe58a,#f3b52a);color:#5a3400">🧪 Test: Jump to Level</button><div class="small">Prismo Games · v0.1</div></div>';
+    '<button type="button" class="btnW" id="sFollow" style="background:linear-gradient(180deg,#ffe58a,#f3b52a);color:#5a3400">📣 Follow Us · Free Coins</button><button type="button" class="btnW" id="sNick">Set Nickname</button><button type="button" class="btnW blue" id="sSup">Help and Support</button><button type="button" class="btnW" id="sJump" hidden style="background:linear-gradient(180deg,#ffe58a,#f3b52a);color:#5a3400">🧪 Test: Jump to Level</button><div class="small">Prismo Games · v0.1</div></div>';
   o.hidden=false;o.querySelectorAll('.tg[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;OPT[k]=OPT[k]===false;saveOpt();if(k==='music')MUSIC.sync();b.classList.toggle('off',OPT[k]===false);SFX.tap()});
-  $('sX').onclick=()=>{o.hidden=true};$('sHelp').onclick=()=>help(settings);$('sNick').onclick=profile;$('sJump').onclick=jumpLvl;
+  $('sX').onclick=()=>{o.hidden=true};$('sHelp').onclick=()=>help(settings);$('sNick').onclick=profile;$('sJump').onclick=jumpLvl;$('sFollow').onclick=()=>follow(settings);
   $('sPriv').onclick=()=>overlay('PRIVACY','<div class="inner"><p>In the real app, this opens the Google window where you choose your ad privacy settings.</p></div>','OK',settings);
   $('sSup').onclick=()=>overlay('SUPPORT','<div class="inner"><p>Questions or ideas? Write to us:<br><br><b>prismogames.contact@gmail.com</b></p></div>','OK',settings)}
 // DOAR PENTRU TESTARE (de scos inainte de lansare): sari direct la un nivel
@@ -2337,6 +2341,20 @@ S={L:1,rack:[],goals:[],won:true,toSpawn:[],time:1,time0:1,hints:0,shakes:0,back
 </script>
 
 <script>
+// ---------- Retele sociale: monede o singura data pentru VIZITAREA fiecarei pagini (nu pentru like/follow - regulile Meta) ----------
+const SOCIAL=[['fb','Facebook','https://www.facebook.com/share/1CW6MJVhUG/'],['ig','Instagram','https://www.instagram.com/prismo.games/'],['tt','TikTok','https://www.tiktok.com/@prismo.games3'],['yt','YouTube','https://www.youtube.com/@prismo.games.official']];
+const SOC_COINS=50;
+function openLink(u){const cap=window.Capacitor;if(cap&&cap.isNativePlatform&&cap.isNativePlatform())location.href=u;else window.open(u,'_blank','noopener')} // in aplicatie, Capacitor deschide linkurile externe in aplicatia retelei / browser
+function follow(back){
+  overlay('FOLLOW US','<div class="inner"><p>New levels, events and surprises: we share them first on our social pages. Visit each one and get <b>+'+SOC_COINS+'</b> <img class="coinI" alt="coins" src="'+IMG_COIN+'">!</p><div class="socG">'+SOCIAL.map(([k,n])=>'<button type="button" class="soc soc-'+k+'" data-soc="'+k+'"><b>'+n+'</b><small>'+(store('pm-soc-'+k)?'✓':'🎁 +'+SOC_COINS)+'</small></button>').join('')+'</div></div>','OK',back||(()=>{}));
+  $('ov').querySelectorAll('[data-soc]').forEach(x=>x.onclick=()=>{const k=x.dataset.soc,u=SOCIAL.find(z=>z[0]===k)[2];SFX.tap();
+    if(!store('pm-soc-'+k)){store('pm-soc-'+k,'1');const p=prof();p.coins+=SOC_COINS;saveP(p);try{renderHome()}catch(e){}x.querySelector('small').textContent='✓';toast('🎁 +'+SOC_COINS+' coins!')}
+    setTimeout(()=>openLink(u),350)})}
+// o singura data, dupa nivelul 10, cand revii acasa si nu e alta fereastra deschisa
+const _homeS=home;
+home=function(){const r=_homeS.apply(this,arguments);
+  if((+store('pm-level')||1)>=11&&!store('pm-soc-ask')&&SOCIAL.some(z=>!store('pm-soc-'+z[0])))setTimeout(()=>{if(!$('ov').hidden||!$('scr').hidden||document.querySelector('#caveScr,#dropScr,#passScr,#cardScr,#packScr')||store('pm-soc-ask'))return;store('pm-soc-ask','1');follow()},4200);
+  return r};
 // ---------- Prismo Match ca aplicatie Android: reclame AdMob, butonul Inapoi, sunetul in fundal ----------
 // TESTING=true: reclame de test Google (obligatoriu cat timp testam, ca sa nu fie blocat contul AdMob).
 // La lansarea in productie: TESTING:false -> se folosesc automat ID-urile reale de mai jos.
