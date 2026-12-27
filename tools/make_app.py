@@ -16,6 +16,7 @@ s=('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
    '<style>html,body{margin:0;padding:0;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}</style>\n')+s
 # 2. fara butonul de test
 rep('id="sJump" style="','id="sJump" hidden style="')
+rep('id="sReset" style="','id="sReset" hidden style="')
 # 3. textele pentru cumparaturi (le activam dupa perioada de test)
 rep("toast('Purchases will work in the Google Play version')","toast('Purchases are coming soon!')")
 rep("<small>Purchases will work in the Google Play version.</small>","<small>Purchases are coming soon!</small>")

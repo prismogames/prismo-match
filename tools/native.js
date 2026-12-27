@@ -33,6 +33,8 @@ const ADS_CONFIG=Object.assign({
         if(got)ok&&ok();else{try{toast('Watch the whole ad to get the reward')}catch(e){}}})();
     }
   };
+  // recenzie Google Play in aplicatie (fereastra oficiala cu stele, fara sa iesi din joc)
+  window.PrismoReview=function(){try{const P=cap.Plugins&&cap.Plugins.InAppReview;const pr=P&&P.requestReview?P.requestReview():(typeof cap.nativePromise==='function'?cap.nativePromise('InAppReview','requestReview',{}):null);if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}};
   // reclama intre niveluri: dupa ecranul de victorie, inainte sa revii acasa
   const home0=window.home;
   if(typeof home0==='function'){
