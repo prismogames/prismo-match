@@ -9,7 +9,7 @@ const ADS_TEST={
   REWARDED_ID:'ca-app-pub-3940256099942544/5224354917',      // unitati de test Google
   INTERSTITIAL_ID:'ca-app-pub-3940256099942544/1033173712'
 };
-const ADS_TESTING=true;
+const ADS_TESTING=false;
 const ADS_CONFIG=Object.assign({
   TESTING:ADS_TESTING,
   INTER_EVERY:3, INTER_FROM:8, INTER_GAP:180000              // o reclama la 3 victorii, de la nivelul 8, minim 3 minute
